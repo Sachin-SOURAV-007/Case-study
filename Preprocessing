@@ -1,0 +1,152 @@
+#uploading my computer dataset into google colab temporary environment
+
+from google.colab import files
+
+uploaded = files.upload()
+
+
+
+#importing pandas library
+
+import pandas as pd
+
+
+
+#using try and except ,so that if this file doesn't exist in my system,so that it will not terminate program entirely
+
+try:
+
+  df = pd.read_csv("smartphones.csv")
+
+except:
+
+ print("Unable to read CSV file")
+
+
+
+#.head() returns top 5 rows by default and it's a function of python dataFrame
+
+df.head()
+
+#.info() returns the following things:-
+
+# total rows and columns
+
+# column name
+
+# how many total non null value in column
+
+#data type of each column
+
+#dataset memory usage
+
+df.info()
+
+#generates descriptive statistics that includes -
+
+#total non-null values count
+
+#mean,standard deviation,minimum value(min),max,first,central and third quartile
+
+df.describe()
+
+#.shape is a attribute which tells about numbers of rows and columns 
+
+df.shape
+
+#.tail() is basically opposite of .head() which returns last 5 rows by default
+
+df.tail()
+
+
+
+#it tells about how many duplicate rows is there where df.duplicated() returns series of true(row duplicate) and false(row unique)
+
+# .sum() returns the count of total duplicate row
+
+df.duplicated().sum()
+
+#this delete the duplicate row and leaves only unique row
+
+df = df.drop_duplicates()
+
+
+
+#handling missing value(NaN)
+
+# .fillns() is used to replace missing value
+
+# df["rating"] is used to select the specific column
+
+df["rating"] = df["rating"].fillna(df["rating"].median())
+
+df["camera"] = df["camera"].fillna("Unknown")
+
+df["card"] = df["card"].fillna("Unknown")
+
+df["os"] = df["os"].fillna("Unknown")
+
+
+
+#string cleaning
+
+#regex is used for cahracter replacement
+
+#replacing "₹" with "" and replacing "," with blank i.e.,""
+
+df["price"] = df["price"].str.replace("₹", "", regex=False)
+
+df["price"] = df["price"].str.replace(",", "", regex=False)
+
+#for numeric conversion ,errors="coerce" set pandas NaN if conversion is not possible instead of throwing error
+
+df["price"] = pd.to_numeric(df["price"], errors="coerce")
+
+
+
+#astype() is used to convert , \d+ is used for number
+
+df["ram_gb"] = df["ram"].str.extract(r"(\d+) GB").astype(float)
+
+df["storage_gb"] = df["ram"].str.extract(r"(\d+)\s*GB inbuilt").astype(float)
+
+
+
+df["battery_mah"] = df["battery"].str.extract(r"(\d+) mAh").astype(float)
+
+# \.? is used for optional decimal point , \d+ is used for optional digits after decimal
+
+df["display_inches"] = df["display"].str.extract(r"(\d+\.?\d*)\s*inches").astype(float)
+
+
+
+df["resolution"] = df["display"].str.extract(r"(\d+ x \d+)")
+
+df[["res_width", "res_height"]] = df["resolution"].str.replace(" ", "", regex=False).str.split("x", expand=True)
+
+df["res_width"] = pd.to_numeric(df["res_width"], errors="coerce")
+
+df["res_height"] = pd.to_numeric(df["res_height"], errors="coerce")
+
+
+
+df["rear_camera_mp"] = df["camera"].str.extract(r"(\d+) MP").astype(float)
+
+df["front_camera_mp"] = df["camera"].str.extract(r"&\s*(\d+) MP").astype(float)
+
+
+
+#used for saving cleaned dataFrame into CSV file
+
+#index = False is used to prevent the default Pandas index from being written as a column in the output file.
+
+df.to_csv("smartphone_final_cleaned_dataset.csv", index=False)
+
+
+
+#used in google colab to directly download CSV file into local
+
+files.download("smartphone_final_cleaned_dataset.csv")
+
+
+
